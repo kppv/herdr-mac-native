@@ -162,7 +162,10 @@ three in the table: `surface #262626`,
 - `herdr` calls: `spaces`, `panes`, `agents`, `theme`, `settings`,
   `window`, `layout`, `shared("workspace.panels")`, `openOverlay`, `run`
   (`tab.close`, `layout.show`, `layout.hide`, `layout.select`, `mod.open`,
-  `space.new`, `app.palette`, `window.*`). No `exec` and no network calls.
+  `space.new`, `app.palette`, `window.*`). Programs: `mac-native-spaces`
+  keeps the shipped `spaces-tabs` code that runs `git rev-parse`,
+  `git symbolic-ref` and `git rev-list` in each space's folder (`exec`),
+  `hc machine ls` and `watchFolder` on the repository. No network calls.
 
 ## Watch out
 
