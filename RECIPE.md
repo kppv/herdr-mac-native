@@ -1,0 +1,219 @@
+# Mac Native
+
+A dark Herdr window that reads like a native macOS app, in two layouts
+that share one set of mods: **Mac Native** (neutral greys) and **Mac Native
+Dark** (deeper, slightly blue greys). Both have no system title bar,
+an inset sidebar card with rounded corners and a soft shadow, tabs as a
+segmented control of capsules, every terminal on its own rounded card, a slim
+status capsule along the bottom, SF Mono in the terminals and the system UI
+font everywhere else. Both use the system blue `#0a84ff` as the only
+accent: the selected space, tab and agent turn blue, and
+so does the spinner of a working agent.
+
+![Mac Native](preview.png)
+
+## What you see
+
+Left to right, on the `canvas` window background with 8px padding and 8px
+between the two columns. The two layouts differ only in three surfaces:
+
+| | Mac Native | Mac Native Dark |
+|---|---|---|
+| `canvas` (window behind the cards) | `#1b1b1d` | `#15171a` |
+| `chrome` (sidebar card, status capsule) | `#1f1f21` | `#131518` |
+| `background` (terminal cards) | `#1e1e1e` | `#17191d` |
+
+
+- **Sidebar card**, 268px wide (min 44, max 480, not drag-resizable), fill
+  `chrome`, radius 18, a 1px `#ffffff17` border and a large shadow.
+  Top to bottom:
+  - **Brand row**, 46px: Herdr mark and name, a search button (opens the
+    picker) and a sidebar toggle. The macOS window buttons sit over its left
+    edge at (22, 26). Dragging it moves the window.
+  - **Spaces**, half of the remaining height (min 90): heading "Spaces"
+    12px semibold in `muted` (`#ffffff8c`), list 13.5px. Spaces grouped by
+    machine, each with a coloured letter badge and its tabs as a tree. The
+    active space's name and the selected tab's icon and title are `#0a84ff`.
+    A tab row with several panes shows the same icon stack as the tab bar,
+    smaller: 18px chips, 10px apart, 10px glyphs, oldest pane first and the
+    newest on top, ringed in the row's fill (`chrome`, or `chrome` lightened
+    7% on the selected row) and filled `chrome` lightened 9% (16% when
+    selected); the glyphs take the row's text color.
+  - **Agents**, the other half (min 90): heading "Agents" 12px semibold in
+    `muted`, a sort button, the agents grouped into Working / Idle sections,
+    13.5px. The focused agent's name is `#0a84ff`.
+  - **Footer**, 69px: Settings and Add machine.
+  - The lists have no visible scrollbar: a 6px rounded `#ffffff59` thumb
+    appears at the right while scrolling and fades out (0.9s, then 0.35s).
+  - The sidebar card has no inner borders or fills of its own: the card's
+    fill shows through every section.
+- **Work column**, the rest, 6px between its rows:
+  - **Tab bar**, 36px, transparent (dragging it moves the window). On the
+    left a segmented control: a 34px capsule (radius 17, fill `#ffffff0a`,
+    1px `#ffffff0d` border, 2px inside padding) holding one capsule per tab,
+    radius 15, 13px text, 14px side padding, program icon and title (max
+    200px, truncated). A tab split into several panes shows a stack of
+    round 20px chips instead of the one icon, one per pane, each next chip
+    11px to the right (9px overlap), oldest pane first: each newer pane's
+    chip lies on top of the older one to its left, whatever has focus; a
+    plain shell shows the `>_` terminal glyph; more than three panes show
+    three chips and a "+N" chip. Chips are filled `#3a3b40` (active tab)
+    or `canvas` lightened 10% (inactive), each with a 1.5px ring in the
+    tab's own fill (`#2f3034`, or `canvas` lightened 4%), so it looks cut
+    out of the chip under it. The active tab is `#2f3034` with a 1px `#ffffff24`
+    border, a small shadow, semibold white text and a close ×; inactive tabs
+    are `muted` text with no fill, `#ffffff0d` on hover. On the right, round
+    32px buttons with a 1px `border` outline: `+` (new tab menu), then
+    capsules "Files" and "Changes" (32px tall, radius 16, 13px) that open
+    the side panel; the open one is filled `selected` with blue text.
+  - **Terminals**, the rest: each pane is a card, fill `background`, radius
+    14, 1px `#ffffff14` border (`#ffffff2e` while it has the keyboard), 6px
+    between panes, a single pane framed too. Each card has the shipped 30px
+    pane header on top (program, title, folder). Text SF Mono 13, padding
+    14×12.
+  - **Side panel** on the right of the terminals, 368px (280–900), hidden
+    until Files or Changes is clicked; a stack of the shipped `files` and
+    `changes` panels.
+  - **Status capsule**, 30px, fill `chrome`, radius 12, 1px `#ffffff17`
+    border, 11.8px `muted` text: machine ("This computer" or its name), git
+    branch, agent count with "· N need you" in the blocked colour, and the
+    ⌘⇧P hint on the right (click opens the palette).
+
+Colors (the layout's `colors`, on top of the `graphite` theme), besides the
+three in the table: `surface #262626`,
+`popover #2c2c2e`, `raised #3a3a3c`, `hover #ffffff0a`, `selected #ffffff12`,
+`border #ffffff14`, `input #ffffff24`, `muted #ffffff8c`, `dim #ffffff47`,
+`accent`/`solid`/`working #0a84ff` with white foregrounds, text selection
+`#3e638c`. Terminal ANSI colors follow macOS system colors:
+`#1a1a1a #cc372e #26a439 #cdac08 #0869cb #9647bf #479ec2 #98989d` and bright
+`#464646 #ff453a #32d74b #ffd60a #0a84ff #bf5af2 #76d6ff #ffffff`.
+
+## How it behaves
+
+- **Working**: a blue (`#0a84ff`) spinner, one turn per 900ms, next to the
+  tab, in the space tree and in the agents list.
+- **Blocked**: in the agents list a "Needs you" chip (blocked colour at 15%
+  alpha behind blocked-coloured text, "!" when the sidebar is compact), a
+  7px blocked dot in the space tree and a 6px dot on the tab; the status
+  capsule adds "· N need(s) you".
+- **Done**: a 7px dot in the done colour in the space tree, a 6px dot on
+  the tab; the agents list files it under Idle.
+- **Idle**: a hollow 7px ring (1.5px stroke, `dim`); idle agent names are
+  `muted` unless focused.
+- Clicks: a space or tab row selects it; a tab capsule selects the tab, its
+  × closes it (`tab.close`); `+` opens the shipped `new-menu` popup; Files /
+  Changes toggle the side panel (`layout.select` on `panel-body`, then
+  `layout.show` / `layout.hide` on `panel`), and which one is open is kept
+  per space. The search button runs `mod.open {name: "picker"}`; the
+  sidebar button folds the sidebar to a rail.
+- Hovers: inactive tabs get `#ffffff0d`, round buttons go from `hover` to
+  `selected` fill with `foreground` text, the close × brightens.
+- The mouse wheel over the tab bar scrolls the tabs; it does not switch tabs.
+- `ctrl-shift-l` switches layouts; nothing else is rebound.
+
+## Built from
+
+- `layouts/mac-native.json` and `layouts/mac-native-dark.json`, the same
+  tree, different only in `canvas`, `chrome`, `background` and `preview`
+  (`layouts/mac-native.png`, `layouts/mac-native-dark.png`). Root `row` with `titlebar: "none"`,
+  `traffic_lights: [22, 26]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
+  `background: "canvas"`, `divider` width 0, `font: "SF Mono"`,
+  `font_size: 13`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
+  the colors above (ANSI as `ansi0`…`ansi15`).
+  - `sidebar` column (look above): `brand` block (`mac-native-chrome`,
+    46px, `window_drag`), `sidebar-lists` column (`spaces` →
+    `mac-native-spaces`, `agents` → `mac-native-agents`, weight 1 each, min
+    90), `sidebar-footer` block (`mac-native-chrome`, props
+    `{footer: true}`, 69px).
+  - `work` column, `gap: 6`, not resizable: `tabs` block
+    (`mac-native-tabs`, 36px, `window_drag`), `work-body` row (`gap: 6`):
+    `main` block `{tab: "active", pane: {...}}` with the card look above and
+    `header: {content: {mod: "pane"}, reveal: "always", height: 30,
+    position: "top"}`, `lone: true`; `panel` column (hidden) holding the
+    stack `panel-body` with blocks `files` (mod `files`) and `changes` (mod
+    `changes`); then the `status` block (`mac-native-status`, 30px, chrome
+    fill, radius 12, border).
+- Mods, each a clone of a shipped one with only look changes:
+  - `mac-native-chrome` ← `workspace-chrome`: no `bg(chrome)` and no top
+    border on the header and footer (the card draws them), footer text
+    13.5px, its own icon paths.
+  - `mac-native-spaces` ← `spaces-tabs`: no own background, heading 12px
+    semibold `muted`, list 13.5px, active names and icons in `accent`, the
+    overlay scrollbar (`overlay-scroll.js`) instead of the always-on one,
+    the tree's last bend overlapped by 1px, and the pane icon stack on tab
+    rows (`paneIcons`, `iconStack`, `lighten`, same rules as the tab bar).
+  - `mac-native-agents` ← `agents`: same changes; focused agent in
+    `accent`; its sort popup opens itself (`openOverlay({mod:
+    "mac-native-agents", ...})`).
+  - `mac-native-tabs` ← `tabs`: the segmented control, round buttons,
+    panel capsules and pane icon stack above (`iconStack`: chips absolutely
+    placed in a `relative` box of width `20 + (n - 1) * 11`, sorted by
+    terminal id age (`parseInt(id.slice(1), 36)`) and pushed oldest first so
+    the newest paints last; `lighten(hex, alpha)` mixes white
+    into `theme().canvas` for the inactive colors), no wheel-to-switch, no own background or bottom
+    border, no left padding beyond the traffic lights.
+  - `mac-native-status` ← `workspace-status`: no own background or top
+    border.
+  - `overlay-scroll.js` (in spaces and agents): `overlayScroll(handle, cx)`
+    returns `{wheel, thumb}`; a `cx.timer.every(50)` repaints only while
+    the thumb is visible or fading.
+- Shipped mods used as they are: `pane`, `files`, `changes`, `new-menu`,
+  `picker`, and icons from `mods/workspace-chrome/` and `mods/pane/`.
+- `herdr` calls: `spaces`, `panes`, `agents`, `theme`, `settings`,
+  `window`, `layout`, `shared("workspace.panels")`, `openOverlay`, `run`
+  (`tab.close`, `layout.show`, `layout.hide`, `layout.select`, `mod.open`,
+  `space.new`, `app.palette`, `window.*`). No `exec` and no network calls.
+
+## Watch out
+
+- The look lives on the layout, so the theme picker overrides it: picking
+  another theme in Settings replaces `graphite`. The `colors` stay hex and
+  dark-only; there is no light variant.
+- SF Mono is not installed system-wide on macOS by default. Without it the
+  terminals fall back to JetBrains Mono. To get it, install SF Mono from
+  Apple; its fonts may not be redistributed, so they are not in this folder.
+- The mods draw no backgrounds of their own: they rely on the layout node's
+  `background` + `radius`. Leaving the shipped `bg(t.chrome)` /
+  `border_t` in place gives square inner strips over the rounded card.
+- Several tab bar colors are literal hex (`#2f3034`, `#ffffff24`,
+  `#ffffff0a`, `#ffffff0d`), not theme names, so they don't follow a theme
+  change.
+- The icon stack: `panes()` returns new objects on every call, so compare
+  panes by `pane` id, not by identity, or the lead pane is counted twice.
+  Shells have no `program.icon`; without a fallback they drop out of the
+  stack. A negative margin (`ml(-7)`) in a flex row does not reserve the
+  stack's width and the title runs over the chips: use absolute chips in a
+  box of explicit width.
+- Clone mods keep icon paths of the mod they came from; after renaming a
+  clone, every `mods/<name>/...` path and self-opening overlay name must
+  follow, or icons go blank.
+- The tab bar shows a panel capsule only for ids that exist in the layout
+  and are in `shared("workspace.panels")` (default `["files", "changes"]`).
+- Built and tested on macOS with Herdr 0.1.18. On Linux and Windows the
+  tab bar draws its own window buttons; `traffic_lights` does nothing there.
+
+## Done when
+
+- `herdr-app check mods/<each mac-native-* mod>` passes, and no
+  `layouts/*.error` appears after `layout.switch {"name": "mac-native"}`
+  and `layout.switch {"name": "mac-native-dark"}`.
+- `ctrl-shift-l` between the two changes only the three surface colors;
+  every size, radius and control stays put.
+- The window has no system title bar; the macOS window buttons sit inside
+  the sidebar card's top-left corner, not over the tabs.
+- The sidebar is a separate rounded card with a gap all around it, and the
+  status bar is a rounded capsule under the terminals.
+- The active tab is a raised grey capsule inside a darker segmented track;
+  the `+`, Files and Changes buttons are round outlined capsules at the
+  right end of the tab bar.
+- Starting an agent shows a blue spinner on its tab, in the space tree and
+  in the agents list; clicking Files opens the side panel and turns that
+  capsule's text blue; clicking it again closes it.
+- Scrolling a long spaces or agents list shows a thin thumb that fades out
+  about a second after scrolling stops.
+- A single terminal is still drawn as a rounded card with its header.
+- Splitting a Claude Code tab with a shell turns its tab icon into two
+  chips, the Claude chip on the left under the shell chip; moving the
+  focus between panes changes nothing in the stack; the tab's row in the
+  spaces tree shows the same two chips in the same order; a third split adds a third chip, a fourth
+  shows "+1"; closing back to one pane restores the single icon.
