@@ -1,12 +1,13 @@
 # Mac Native
 
-A dark Herdr window that reads like a native macOS app, in two layouts
-that share one set of mods: **Mac Native** (neutral greys) and **Mac Native
-Dark** (deeper, slightly blue greys). Both have no system title bar,
+A dark Herdr window that reads like a native macOS app, in three layouts
+that share one set of mods: **Mac Native** (neutral greys), **Mac Native
+Dark** (deeper, slightly blue greys) and **Mac Native Glass** (black glass
+over the blurred desktop). All have no system title bar,
 an inset sidebar card with rounded corners and a soft shadow, tabs as a
 segmented control of capsules, every terminal on its own rounded card, a slim
 status capsule along the bottom, SF Mono in the terminals and the system UI
-font everywhere else. Both use the system blue `#0a84ff` as the only
+font everywhere else. All use the system blue `#0a84ff` as the only
 accent: the selected space, tab and agent turn blue, and
 so does the spinner of a working agent.
 
@@ -22,6 +23,26 @@ between the two columns. The two layouts differ only in three surfaces:
 | `canvas` (window behind the cards) | `#1b1b1d` | `#15171a` |
 | `chrome` (sidebar card, status capsule) | `#1f1f21` | `#131518` |
 | `background` (terminal cards) | `#1e1e1e` | `#17191d` |
+
+**Mac Native Glass** is Mac Native Dark with `window_blur: true` and these
+changes (the frosted look is the system's blur behind translucent fills):
+
+| | Mac Native Glass |
+|---|---|
+| `canvas` (gaps between cards) | `#00000066`, black 40% |
+| theme `background` | `#17191d00`, fully transparent; `terminal_opacity: 0` |
+| `chrome` and the `sidebar` / `status` node fills | `#00000059` |
+| terminal card fill (`pane.background`) | `#00000073` |
+| side panel node (`panel`) | fill `#00000073`, radius 14, border `#ffffff24` |
+| sidebar / status border | `#ffffff2e`; no sidebar shadow |
+| terminal card border / focus | `#ffffff24` / `#ffffff40` |
+
+Measured on the window frame, the sidebar and status bar come out about 75%
+opaque and the terminal cards and side panel about 85%. With glass on, the
+tab bar mod draws the track and the round buttons on `#00000059` with a
+`#ffffff2e` hairline, darker `#0000008c` on hover; the active tab is
+`#ffffff1f` (no shadow) with a `#ffffff38` border; an open panel's button is
+`#2b2c30b3` (`#36373bbf` on hover).
 
 
 - **Sidebar card**, 268px wide (min 44, max 480, not drag-resizable), fill
@@ -115,9 +136,10 @@ three in the table: `surface #262626`,
 
 ## Built from
 
-- `layouts/mac-native.json` and `layouts/mac-native-dark.json`, the same
-  tree, different only in `canvas`, `chrome`, `background` and `preview`
-  (`layouts/mac-native.png`, `layouts/mac-native-dark.png`). Root `row` with `titlebar: "none"`,
+- `layouts/mac-native.json`, `layouts/mac-native-dark.json` and
+  `layouts/mac-native-glass.json`, the same tree; dark and grey differ only
+  in `canvas`, `chrome`, `background` and `preview`; glass as in the table
+  above (`preview`: `layouts/mac-native-glass.png`). Root `row` with `titlebar: "none"`,
   `traffic_lights: [22, 26]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
   `background: "canvas"`, `divider` width 0, `font: "SF Mono"`,
   `font_size: 13`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
@@ -189,6 +211,20 @@ three in the table: `surface #262626`,
   stack. A negative margin (`ml(-7)`) in a flex row does not reserve the
   stack's width and the title runs over the chips: use absolute chips in a
   box of explicit width.
+- Glass: Herdr only lets a node show through when what is under it is
+  transparent enough. With `canvas` at 30% or more, the sidebar and
+  terminal cards over it render fully opaque: the canvas stacks under them.
+  Raise `canvas` and lower the panels' own alpha together. Keep the theme
+  `background` fully transparent (a partly transparent one keeps the window
+  opaque) and give the cards their color on the pane frame instead, with
+  `terminal_opacity: 0`. Mods that paint `t.background` (Files, Changes)
+  then turn clear: give the `panel` node its own fill. Node shadows fill
+  under the node and make it nearly opaque: no shadows on glass nodes.
+  `herdr-app shot` keeps the alpha channel but not the desktop, so judge
+  the glass on screen.
+- On glass the tab bar sits on the blurred desktop: its muted text needs
+  the dark backing (`layout().window_blur` switches it on); a translucent
+  white fill alone turns light over a light wallpaper.
 - Clone mods keep icon paths of the mod they came from; after renaming a
   clone, every `mods/<name>/...` path and self-opening overlay name must
   follow, or icons go blank.
@@ -202,8 +238,13 @@ three in the table: `surface #262626`,
 - `herdr-app check mods/<each mac-native-* mod>` passes, and no
   `layouts/*.error` appears after `layout.switch {"name": "mac-native"}`
   and `layout.switch {"name": "mac-native-dark"}`.
-- `ctrl-shift-l` between the two changes only the three surface colors;
-  every size, radius and control stays put.
+- `ctrl-shift-l` between Mac Native and Mac Native Dark changes only the
+  three surface colors; every size, radius and control stays put.
+- In Mac Native Glass the desktop shows, blurred, in the gaps and through
+  the sidebar, status bar, terminal cards and the open side panel; the tab
+  track and buttons are dark glass with a light hairline, and their muted
+  text stays readable over a light wallpaper; hovering a round button makes
+  it darker, not lighter.
 - The window has no system title bar; the macOS window buttons sit inside
   the sidebar card's top-left corner, not over the tabs.
 - The sidebar is a separate rounded card with a gap all around it, and the

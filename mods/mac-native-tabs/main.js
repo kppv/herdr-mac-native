@@ -107,7 +107,9 @@ export default class Tabs extends View {
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
     const stop = (_e, cx) => cx.stop_propagation();
-    const button = (id, label, action) => div().id(id).size(32).flex_none().flex().items_center().justify_center().rounded(16).border(1).border_color(t.border).bg(t.hover).text_size(16).text_color(t.muted).hover(s => s.bg(t.selected).text_color(t.foreground))
+    // Over glass (window_blur) the bar sits on the blurred desktop: give the track and buttons a dark backing.
+    const glass = layout()?.window_blur === true, backing = "#00000059", backingHover = "#0000008c", raisedGlass = "#ffffff1f", edge = glass ? "#ffffff2e" : t.border; // macOS-like hairline on glass
+    const button = (id, label, action) => div().id(id).size(32).flex_none().flex().items_center().justify_center().rounded(16).border(1).border_color(edge).bg(glass ? backing : t.hover).text_size(16).text_color(t.muted).hover(s => s.bg(glass ? backingHover : t.selected).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
     const CHIP = 20, STEP = 11; // chip size and how far each next chip sits to the right (9px overlap)
     // Each chip ringed in the tab's own fill and painted after the one to its left, so the newer
@@ -136,7 +138,7 @@ export default class Tabs extends View {
       return h_flex().id(`tab-${c.id}`).h_full().flex_none().px(14).gap(7).rounded(15).items_center().text_size(13)
         // A rename or status dot on this or an earlier tab can push the active one out.
         .when(i <= active, el => el.on_size_change((_size, cx) => { this.scroll.scroll_to_item(active); cx.notify(); }))
-        .border(1).border_color(c.active ? "#ffffff24" : "#00000000").when(c.active, el => el.bg("#2f3034").shadow_sm().font_semibold()).text_color(c.active ? "#ffffff" : t.muted)
+        .border(1).border_color(c.active ? (glass ? "#ffffff38" : "#ffffff24") : "#00000000").when(c.active, el => el.bg(glass ? raisedGlass : "#2f3034").when(!glass, el => el.shadow_sm()).font_semibold()).text_color(c.active ? "#ffffff" : t.muted)
         .when(!c.active, el => el.hover(s => s.bg("#ffffff0d").text_color(t.foreground)))
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = i; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
         .on_mouse_up("left", () => {
@@ -162,9 +164,9 @@ export default class Tabs extends View {
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
-      return h_flex().id(`panel-${id}`).h(32).px(14).gap(6).flex_none().items_center().rounded(16).border(1).border_color(t.border)
-        .text_size(13).bg(on ? t.selected : t.hover).text_color(on ? t.accent : t.muted)
-        .cursor_pointer().hover(s => s.bg(on ? "#ffffff29" : t.selected).text_color(on ? t.accent : t.foreground)).on_mouse_down("left", stop)
+      return h_flex().id(`panel-${id}`).h(32).px(14).gap(6).flex_none().items_center().rounded(16).border(1).border_color(edge)
+        .text_size(13).bg(on ? (glass ? "#2b2c30b3" : t.selected) : (glass ? backing : t.hover)).text_color(on ? t.accent : t.muted)
+        .cursor_pointer().hover(s => s.bg(glass ? (on ? "#36373bbf" : backingHover) : on ? "#ffffff29" : t.selected).text_color(on ? t.accent : t.foreground)).on_mouse_down("left", stop)
         .on_click(() => {
           if (on) run("layout.hide", { id: "panel" });
           else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
@@ -172,7 +174,7 @@ export default class Tabs extends View {
     };
     return h_flex().size_full().min_w(0).pl(lightsPadding).gap(8).items_center()
       .on_mouse_up("left", () => { this.pressed = null; })
-      .child(h_flex().id("tab-scroll").flex_initial().min_w(0).h(34).p(2).gap(2).items_center().rounded(17).bg("#ffffff0a").border(1).border_color("#ffffff0d").overflow_x_scroll().track_scroll(this.scroll)
+      .child(h_flex().id("tab-scroll").flex_initial().min_w(0).h(34).p(2).gap(2).items_center().rounded(17).bg(glass ? backing : "#ffffff0a").border(1).border_color(glass ? edge : "#ffffff0d").overflow_x_scroll().track_scroll(this.scroll)
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
       .child(div().flex_1().min_w(0))

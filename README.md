@@ -1,11 +1,12 @@
 # Mac Native for Herdr
 
-Two macOS-style layouts for the [Herdr](https://github.com/herdrdev/herdr-app)
-app: **Mac Native** (neutral greys) and **Mac Native Dark** (deeper, slightly
-blue greys). An inset sidebar card, tabs as a segmented control, every
-terminal on its own rounded card, SF Mono in the terminals and the system
-blue `#0a84ff` as the only accent. Tabs split into several panes show a stack
-of pane icons, in the tab bar and in the spaces tree.
+Three macOS-style layouts for the [Herdr](https://github.com/herdrdev/herdr-app)
+app, sharing one set of mods: **Mac Native** (neutral greys), **Mac Native
+Dark** (deeper, slightly blue greys) and **Mac Native Glass** (translucent
+panels over the blurred desktop). An inset sidebar card, tabs as a segmented
+control, every terminal on its own rounded card, SF Mono in the terminals and
+the system blue `#0a84ff` as the only accent. Tabs split into several panes
+show a stack of pane icons, in the tab bar and in the spaces tree.
 
 ![Mac Native](preview.png)
 
@@ -13,16 +14,35 @@ of pane icons, in the tab bar and in the spaces tree.
 |---|---|
 | ![Mac Native](layouts/mac-native.png) | ![Mac Native Dark](layouts/mac-native-dark.png) |
 
+## Glass
+
+Pick **Mac Native Glass** for a frosted window: the desktop shows through,
+blurred, behind the sidebar, the tabs, the terminals and the side panel.
+
+![Mac Native Glass](glass.png)
+
+- The gaps between the cards are black at 40%; the sidebar, the status bar,
+  the terminal cards and the side panel are black glass at about 75–85%.
+- The tab track and the round buttons get a dark glass backing and a light
+  hairline border, like macOS controls; the active tab and an open panel's
+  button are a lighter glass.
+- The blur is the system's: Herdr asks for it where the system can blur
+  (macOS, Windows, some Wayland compositors). Tested on macOS.
+- On very light wallpapers the terminal text has less contrast; switch to
+  Mac Native Dark (`ctrl-shift-l`) for a solid window.
+
 ## Install
 
 Ask the agent in your Herdr window to add this layout from
 `https://github.com/kppv/herdr-mac-native`, or by hand:
 
-1. Copy `layouts/mac-native.json` and `layouts/mac-native-dark.json` (and
-   their `.png` previews) into `~/.config/herdr-app/layouts/`.
+1. Copy `layouts/mac-native.json`, `layouts/mac-native-dark.json` and
+   `layouts/mac-native-glass.json` (and their `.png` previews) into
+   `~/.config/herdr-app/layouts/`.
 2. Copy each folder in `mods/` into `~/.config/herdr-app/mods/`.
 3. Run `herdr-app check ~/.config/herdr-app/mods/<mod>` for each mod, then
-   `herdr-app do layout.switch '{"name":"mac-native"}'`.
+   `herdr-app do layout.switch '{"name":"mac-native"}'` (or
+   `mac-native-dark`, `mac-native-glass`).
 
 `ctrl-shift-l` switches between layouts. The spaces list, like Herdr's own,
 runs `git` in each space's folder (branch, ahead/behind), runs
