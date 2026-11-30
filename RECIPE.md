@@ -143,7 +143,7 @@ three in the table: `surface #262626`,
   above (`preview`: `layouts/mac-native-glass.png`). Root `row` with `titlebar: "none"`,
   `traffic_lights: [22, 26]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
   `background: "canvas"`, `divider` width 0, `font: "SF Mono"`,
-  `font_size: 13`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
+  `font_size: 13`, `toast: "mac-native-toast"`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
   the colors above (ANSI as `ansi0`…`ansi15`).
   - `sidebar` column (look above): `brand` block (`mac-native-chrome`,
     46px, `window_drag`), `sidebar-lists` column (`spaces` →
@@ -179,6 +179,14 @@ three in the table: `surface #262626`,
     border, no left padding beyond the traffic lights.
   - `mac-native-status` ← `workspace-status`: no own background or top
     border.
+  - `mac-native-toast` ← `toast`: notifications like macOS: a 34px
+    rounded icon tile on the left (the agent's icon; Herdr's own agent
+    toasts carry no `icon`, so it is looked up in `panes()` by
+    `action.args.terminal`; otherwise a level dot with ✓, ! or i), the
+    title semibold 13px, the body one line in `#ebebf5a6`, "now" at the
+    top right that turns into a round × on hover (closes without running
+    the action). Click runs the action and closes, as shipped. Herdr draws
+    the frame (radius, `border`, `popover` fill); the mod fills it.
   - `overlay-scroll.js` (in spaces and agents): `overlayScroll(handle, cx)`
     returns `{wheel, thumb}`; a `cx.timer.every(50)` repaints only while
     the thumb is visible or fading.
@@ -229,6 +237,9 @@ three in the table: `surface #262626`,
 - Clone mods keep icon paths of the mod they came from; after renaming a
   clone, every `mods/<name>/...` path and self-opening overlay name must
   follow, or icons go blank.
+- The toast frame's radius is Herdr's and a mod can't change it;
+  `frame: "none"` in `mod.json` is ignored for toasts. Don't draw a second
+  rounded card inside it.
 - The tab bar shows a panel capsule only for ids that exist in the layout
   and are in `shared("workspace.panels")` (default `["files", "changes"]`).
 - Built and tested on macOS with Herdr 0.1.18. On Linux and Windows the

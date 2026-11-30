@@ -7,6 +7,7 @@ panels over the blurred desktop). An inset sidebar card, tabs as a segmented
 control, every terminal on its own rounded card, SF Mono in the terminals and
 the system blue `#0a84ff` as the only accent. Tabs split into several panes
 show a stack of pane icons, in the tab bar and in the spaces tree.
+Notifications look like macOS ones, with the agent's icon.
 
 ![Mac Native Glass](preview.png)
 
