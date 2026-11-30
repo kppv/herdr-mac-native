@@ -8,7 +8,7 @@ control, every terminal on its own rounded card, SF Mono in the terminals and
 the system blue `#0a84ff` as the only accent. Tabs split into several panes
 show a stack of pane icons, in the tab bar and in the spaces tree.
 
-![Mac Native](preview.png)
+![Mac Native Glass](preview.png)
 
 | Mac Native | Mac Native Dark |
 |---|---|
@@ -17,9 +17,8 @@ show a stack of pane icons, in the tab bar and in the spaces tree.
 ## Glass
 
 Pick **Mac Native Glass** for a frosted window: the desktop shows through,
-blurred, behind the sidebar, the tabs, the terminals and the side panel.
-
-![Mac Native Glass](glass.png)
+blurred, behind the sidebar, the tabs, the terminals and the side panel
+(the picture at the top).
 
 - The gaps between the cards are black at 40%; the sidebar, the status bar,
   the terminal cards and the side panel are black glass at about 75–85%.

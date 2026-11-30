@@ -11,7 +11,7 @@ font everywhere else. All use the system blue `#0a84ff` as the only
 accent: the selected space, tab and agent turn blue, and
 so does the spinner of a working agent.
 
-![Mac Native](preview.png)
+![Mac Native Glass](preview.png)
 
 ## What you see
 
