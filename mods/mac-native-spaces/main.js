@@ -566,7 +566,12 @@ export default class Spaces extends View {
         if (from !== null && over === w.id && from !== w.id) {
           const index = spaces().findIndex(s => s.id === w.id);
           if (index !== -1) run("space.move", { id: from, index: index + 1 });
-        } else if (from === w.id) run("space.select", { id: w.id });
+        } else if (from === w.id) {
+          // A click on the shown space folds or opens its tabs; on another space it shows that
+          // space and opens its tabs, so going there never hides them.
+          if (!w.active) { run("space.select", { id: w.id }); if (fold && !fold.open) this.setTabsOpen(w, true); }
+          else if (fold) this.setTabsOpen(w, !fold.open);
+        }
         cx.notify();
       })
       .on_mouse_down("right", () => this.menu(w))
@@ -583,11 +588,15 @@ export default class Spaces extends View {
   }
 
   // Folds or opens a space's nested tabs; folded, it says how many there are.
+  setTabsOpen(w, open) {
+    open ? this.tabsFolded.delete(w.id) : this.tabsFolded.add(w.id);
+    localStorage.setItem("tabs.folded", JSON.stringify([...this.tabsFolded]));
+  }
+
   foldButton(w, fold, t) {
     const toggle = (_e, cx) => {
       cx.stop_propagation();
-      fold.open ? this.tabsFolded.add(w.id) : this.tabsFolded.delete(w.id);
-      localStorage.setItem("tabs.folded", JSON.stringify([...this.tabsFolded]));
+      this.setTabsOpen(w, !fold.open);
       cx.notify();
     };
     return h_flex().id(`space-fold-${w.id}`).flex_none().h(20).px(4).gap(3).items_center().rounded(5)

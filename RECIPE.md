@@ -100,7 +100,9 @@ three in the table: `surface #262626`,
   the tab; the agents list files it under Idle.
 - **Idle**: a hollow 7px ring (1.5px stroke, `dim`); idle agent names are
   `muted` unless focused.
-- Clicks: a space or tab row selects it; a tab capsule selects the tab, its
+- Clicks: a tab row selects it; a click on another space's row shows that
+  space and opens its tabs if folded, a click on the shown space's row folds
+  or opens its tabs (as its chevron does); dragging a space row reorders; a tab capsule selects the tab, its
   × closes it (`tab.close`); `+` opens the shipped `new-menu` popup; Files /
   Changes toggle the side panel (`layout.select` on `panel-body`, then
   `layout.show` / `layout.hide` on `panel`), and which one is open is kept
@@ -215,6 +217,9 @@ three in the table: `surface #262626`,
 - Scrolling a long spaces or agents list shows a thin thumb that fades out
   about a second after scrolling stops.
 - A single terminal is still drawn as a rounded card with its header.
+- Clicking the shown space's name hides its tabs and clicking it again
+  brings them back; clicking a folded other space switches to it with its
+  tabs open.
 - Splitting a Claude Code tab with a shell turns its tab icon into two
   chips, the Claude chip on the left under the shell chip; moving the
   focus between panes changes nothing in the stack; the tab's row in the
