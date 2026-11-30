@@ -56,8 +56,8 @@ tab bar mod draws the track and the round buttons on `#00000059` with a
     machine, each with a coloured letter badge and its tabs as a tree. The
     active space's name and the selected tab's icon and title are `#0a84ff`.
     A tab row with several panes shows the same icon stack as the tab bar,
-    smaller: 18px chips, 10px apart, 10px glyphs, oldest pane first and the
-    newest on top, ringed in the row's fill (`chrome`, or `chrome` lightened
+    smaller: 18px chips, 10px apart, 10px glyphs, the focused pane's first
+    and on top, ringed in the row's fill (`chrome`, or `chrome` lightened
     7% on the selected row) and filled `chrome` lightened 9% (16% when
     selected); the glyphs take the row's text color.
   - **Agents**, the other half (min 90): heading "Agents" 12px semibold in
@@ -75,8 +75,9 @@ tab bar mod draws the track and the round buttons on `#00000059` with a
     radius 15, 13px text, 14px side padding, program icon and title (max
     200px, truncated). A tab split into several panes shows a stack of
     round 20px chips instead of the one icon, one per pane, each next chip
-    11px to the right (9px overlap), oldest pane first: each newer pane's
-    chip lies on top of the older one to its left, whatever has focus; a
+    11px to the right (9px overlap): the focused pane's chip first and on
+    top, then the other panes oldest first, each tucked under the chip to
+    its left; moving the focus brings that pane's chip to the front; a
     plain shell shows the `>_` terminal glyph; more than three panes show
     three chips and a "+N" chip. Chips are filled `#3a3b40` (active tab)
     or `canvas` lightened 10% (inactive), each with a 1.5px ring in the
@@ -171,9 +172,9 @@ three in the table: `surface #262626`,
     "mac-native-agents", ...})`).
   - `mac-native-tabs` ← `tabs`: the segmented control, round buttons,
     panel capsules and pane icon stack above (`iconStack`: chips absolutely
-    placed in a `relative` box of width `20 + (n - 1) * 11`, sorted by
-    terminal id age (`parseInt(id.slice(1), 36)`) and pushed oldest first so
-    the newest paints last; `lighten(hex, alpha)` mixes white
+    placed in a `relative` box of width `20 + (n - 1) * 11`, sorted
+    focused first, then by terminal id age (`parseInt(id.slice(1), 36)`),
+    and painted in reverse so the first chip lies on top; `lighten(hex, alpha)` mixes white
     into `theme().canvas` for the inactive colors), no wheel-to-switch, no own background or bottom
     border, no left padding beyond the traffic lights.
   - `mac-native-status` ← `workspace-status`: no own background or top
@@ -262,7 +263,7 @@ three in the table: `surface #262626`,
   brings them back; clicking a folded other space switches to it with its
   tabs open.
 - Splitting a Claude Code tab with a shell turns its tab icon into two
-  chips, the Claude chip on the left under the shell chip; moving the
-  focus between panes changes nothing in the stack; the tab's row in the
+  chips, the focused pane's chip on the left and on top; moving the focus
+  to the other pane swaps them; the tab's row in the
   spaces tree shows the same two chips in the same order; a third split adds a third chip, a fourth
   shows "+1"; closing back to one pane restores the single icon.

@@ -112,8 +112,8 @@ export default class Tabs extends View {
     const button = (id, label, action) => div().id(id).size(32).flex_none().flex().items_center().justify_center().rounded(16).border(1).border_color(edge).bg(glass ? backing : t.hover).text_size(16).text_color(t.muted).hover(s => s.bg(glass ? backingHover : t.selected).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
     const CHIP = 20, STEP = 11; // chip size and how far each next chip sits to the right (9px overlap)
-    // Each chip ringed in the tab's own fill and painted after the one to its left, so the newer
-    // pane always lies on top and looks cut out of the older one.
+    // Each chip ringed in the tab's own fill and painted before the one to its left, so the first
+    // (focused) chip lies on top and each one to its right tucks under its neighbour.
     const iconStack = (c, list) => {
       const ring = c.active ? "#2f3034" : lighten(t.canvas, 0.04);
       const fill = c.active ? "#3a3b40" : lighten(t.canvas, 0.1);
@@ -123,17 +123,17 @@ export default class Tabs extends View {
       const chips = shown.map((p, k) => chip(k)
         .child(p.tint ? svg(p.icon).size(11).text_color(c.active ? t.foreground : t.muted) : image(p.icon).size(11)));
       if (list.length > 3) chips.push(chip(3).text_size(9.5).font_semibold().text_color(t.muted).child(`+${list.length - 3}`));
-      return div().relative().flex_none().h(CHIP).w(CHIP + (chips.length - 1) * STEP).children(chips);
+      return div().relative().flex_none().h(CHIP).w(CHIP + (chips.length - 1) * STEP).children(chips.reverse());
     };
     const item = (c, i) => {
       const lead = panes().find(p => p.tab === c.id && p.program?.agent) ?? panes().find(p => p.tab === c.id);
       const program = lead?.program;
       const name = label(c, lead);
       // Several panes: their programs as overlapping chips, the lead pane's first.
-      // One chip per pane, oldest first (terminal ids grow with age: t2n < t2q); a pane whose
-      // program has no icon (a plain shell) shows the terminal glyph.
+      // One chip per pane: the focused pane's first, then the rest oldest first (terminal ids grow
+      // with age: t2n < t2q); a pane whose program has no icon (a plain shell) shows the terminal glyph.
       const age = (p) => p.terminal ? parseInt(p.terminal.slice(1), 36) : Infinity;
-      const stack = panes().filter(p => p.tab === c.id).sort((x, y) => age(x) - age(y))
+      const stack = panes().filter(p => p.tab === c.id).sort((x, y) => (y.focused - x.focused) || age(x) - age(y))
         .map(p => p.program?.icon ? p.program : { icon: "mods/workspace-chrome/terminal.svg", tint: true });
       return h_flex().id(`tab-${c.id}`).h_full().flex_none().px(14).gap(7).rounded(15).items_center().text_size(13)
         // A rename or status dot on this or an earlier tab can push the active one out.

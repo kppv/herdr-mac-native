@@ -62,12 +62,13 @@ function lighten(hex, alpha) {
   return `#${mix(n >> 16)}${mix((n >> 8) & 255)}${mix(n & 255)}`;
 }
 
-// A tab with several panes: one chip per pane, oldest first (terminal ids grow with age), each newer
-// chip painted over the older one to its left; a pane without a program icon (a shell) shows `>_`.
+// A tab with several panes: one chip per pane, the focused pane's first and on top, then the rest
+// oldest first (terminal ids grow with age), each tucked under the one to its left; a pane without
+// a program icon (a shell) shows `>_`.
 const CHIP = 18, STEP = 10;
 const paneIcons = (tab, ps) => {
   const age = (p) => p.terminal ? parseInt(p.terminal.slice(1), 36) : Infinity;
-  return ps.filter((p) => p.tab === tab.id).sort((x, y) => age(x) - age(y))
+  return ps.filter((p) => p.tab === tab.id).sort((x, y) => (y.focused - x.focused) || age(x) - age(y))
     .map((p) => p.program?.icon ? p.program : { icon: "mods/workspace-chrome/terminal.svg", tint: true });
 };
 function iconStack(list, on, color, t) {
@@ -79,7 +80,7 @@ function iconStack(list, on, color, t) {
   const shown = list.length > 3 ? list.slice(0, 3) : list;
   const chips = shown.map((p, k) => chip(k).child(p.tint ? svg(p.icon).size(10).text_color(color) : image(p.icon).size(10)));
   if (list.length > 3) chips.push(chip(3).text_size(9).font_semibold().text_color(t.muted).child(`+${list.length - 3}`));
-  return div().relative().flex_none().mr(7).h(CHIP).w(CHIP + (chips.length - 1) * STEP).children(chips);
+  return div().relative().flex_none().mr(7).h(CHIP).w(CHIP + (chips.length - 1) * STEP).children(chips.reverse());
 }
 
 // A color as it shows over `under`, made opaque: the tree's line and branches
