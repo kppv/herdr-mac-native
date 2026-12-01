@@ -5,6 +5,14 @@ import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { overlayScroll } from "./overlay-scroll.js";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout } from "herdr";
 
+// The color the sidebar lists sit on: the sidebar node's fill, else the canvas.
+function sidebarFill(t) {
+  const find = (n) => n?.id === "sidebar" ? n : (n?.children ?? []).map(find).find(Boolean);
+  const bg = find(layout())?.background;
+  const c = typeof bg === "string" ? (bg.startsWith("#") ? bg : t[bg]) : null;
+  return c ?? t.canvas ?? t.background;
+}
+
 function find(node, id) {
   if (node?.id === id) return node;
   for (const child of node?.children ?? []) {
@@ -426,6 +434,8 @@ export default class Agents extends View {
       .size_full()
       .min_h(0)
       .text_size(13.5)
+      // An inset hairline above the heading, when the layout asks for it.
+      .when(props()?.divider === true && !collapsed, (el) => el.child(div().flex_none().mx(16).h(1).bg(t.border)))
       .when(!collapsed, (el) =>
         el.child(
           h_flex()
@@ -452,7 +462,7 @@ export default class Agents extends View {
       .when(list.length === 0 && !collapsed, (el) =>
         el.child(div().px(12).text_size(12).text_color(t.dim).child("No agent status yet. Agents show up here when they report their status. Older versions and agents inside tmux may not.")),
       )
-      .child(v_flex().flex_1().min_h(0).relative().child(v_flex().id("ag-list").size_full().px(collapsed ? 0 : 8).overflow_y_scroll().track_scroll(this.listScroll).on_scroll_wheel(this.bar.wheel).children(rows)).child(this.bar.thumb()))
+      .child(v_flex().flex_1().min_h(0).relative().child(v_flex().id("ag-list").size_full().px(collapsed ? 0 : 8).overflow_y_scroll().track_scroll(this.listScroll).on_scroll_wheel(this.bar.wheel).children(rows)).children(this.bar.fades(sidebarFill(t))).child(this.bar.thumb()))
       .when(collapsed, (el) =>
         el.child(
           h_flex()

@@ -12,6 +12,14 @@ import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { overlayScroll } from "./overlay-scroll.js";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
 
+// The color the sidebar lists sit on: the sidebar node's fill, else the canvas.
+function sidebarFill(t) {
+  const find = (n) => n?.id === "sidebar" ? n : (n?.children ?? []).map(find).find(Boolean);
+  const bg = find(layout())?.background;
+  const c = typeof bg === "string" ? (bg.startsWith("#") ? bg : t[bg]) : null;
+  return c ?? t.canvas ?? t.background;
+}
+
 function find(node, id) {
   if (node?.id === id) return node;
   for (const child of node?.children ?? []) {
@@ -72,9 +80,9 @@ const paneIcons = (tab, ps) => {
     .map((p) => p.program?.icon ? p.program : { icon: "mods/workspace-chrome/terminal.svg", tint: true });
 };
 function iconStack(list, on, color, t) {
-  // The ring is the row's own fill (chrome, or chrome under the `selected` wash), so each chip looks cut out.
-  const ring = on ? lighten(t.chrome, 0.07) : t.chrome;
-  const fill = lighten(t.chrome, on ? 0.16 : 0.09);
+  // The ring is the row's own fill (the sidebar fill, or it under the `selected` wash), so each chip looks cut out.
+  const ring = on ? lighten(sidebarFill(t), 0.07) : sidebarFill(t);
+  const fill = lighten(sidebarFill(t), on ? 0.16 : 0.09);
   const chip = (k) => div().absolute().top(0).left(k * STEP).size(CHIP).flex().items_center().justify_center()
     .rounded(CHIP / 2).bg(fill).border(1.5).border_color(ring);
   const shown = list.length > 3 ? list.slice(0, 3) : list;
@@ -739,6 +747,6 @@ export default class Spaces extends View {
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })
         .on_mouse_up("left", (_e, cx) => { this.pressed = null; cx.notify(); })
-        .children(list)).child(this.bar.thumb()));
+        .children(list)).children(this.bar.fades(sidebarFill(t))).child(this.bar.thumb()));
   }
 }

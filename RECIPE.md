@@ -4,7 +4,8 @@ A dark Herdr window that reads like a native macOS app, in three layouts
 that share one set of mods: **Mac Native** (neutral greys), **Mac Native
 Dark** (deeper, slightly blue greys) and **Mac Native Glass** (black glass
 over the blurred desktop). All have no system title bar,
-an inset sidebar card with rounded corners and a soft shadow, tabs as a
+a sidebar that sits straight on the window background (in Glass, a
+black-glass card), tabs as a
 segmented control of capsules, every terminal on its own rounded card, a slim
 status capsule along the bottom, SF Mono in the terminals and the system UI
 font everywhere else. All use the system blue `#0a84ff` as the only
@@ -21,7 +22,7 @@ between the two columns. The two layouts differ only in three surfaces:
 | | Mac Native | Mac Native Dark |
 |---|---|---|
 | `canvas` (window behind the cards) | `#1b1b1d` | `#15171a` |
-| `chrome` (sidebar card, status capsule) | `#1f1f21` | `#131518` |
+| `chrome` (status capsule) | `#1f1f21` | `#131518` |
 | `background` (terminal cards) | `#1e1e1e` | `#17191d` |
 
 **Mac Native Glass** is Mac Native Dark with `window_blur: true` and these
@@ -45,8 +46,9 @@ tab bar mod draws the track and the round buttons on `#00000059` with a
 `#2b2c30b3` (`#36373bbf` on hover).
 
 
-- **Sidebar card**, 268px wide (min 44, max 480, not drag-resizable), fill
-  `chrome`, radius 18, a 1px `#ffffff17` border and a large shadow.
+- **Sidebar**, 268px wide (min 44, max 480, not drag-resizable), no fill,
+  border or shadow of its own: it sits on `canvas`. Glass keeps a card:
+  fill `#00000059`, radius 18, `#ffffff2e` border.
   Top to bottom:
   - **Brand row**, 46px: Herdr mark and name, a search button (opens the
     picker) and a sidebar toggle. The macOS window buttons sit over its left
@@ -57,17 +59,21 @@ tab bar mod draws the track and the round buttons on `#00000059` with a
     active space's name and the selected tab's icon and title are `#0a84ff`.
     A tab row with several panes shows the same icon stack as the tab bar,
     smaller: 18px chips, 10px apart, 10px glyphs, the focused pane's first
-    and on top, ringed in the row's fill (`chrome`, or `chrome` lightened
-    7% on the selected row) and filled `chrome` lightened 9% (16% when
-    selected); the glyphs take the row's text color.
+    and on top, ringed in the row's fill (the sidebar's, i.e. `canvas`,
+    lightened 7% on the selected row) and filled with it lightened 9% (16%
+    when selected); the glyphs take the row's text color.
+  - Between them a 1px `border` hairline inset 16px on each side, drawn
+    by the agents mod (block props `{divider: true}`).
   - **Agents**, the other half (min 90): heading "Agents" 12px semibold in
     `muted`, a sort button, the agents grouped into Working / Idle sections,
     13.5px. The focused agent's name is `#0a84ff`.
   - **Footer**, 69px: Settings and Add machine.
   - The lists have no visible scrollbar: a 6px rounded `#ffffff59` thumb
     appears at the right while scrolling and fades out (0.9s, then 0.35s).
-  - The sidebar card has no inner borders or fills of its own: the card's
-    fill shows through every section.
+    Rows fade out over 16px at the bottom edge while more is below, and at
+    the top edge once scrolled (not in Glass: over a translucent fill the
+    fade would only darken the glass).
+  - No section has a fill of its own: the window background shows through.
 - **Work column**, the rest, 6px between its rows:
   - **Tab bar**, 36px, transparent (dragging it moves the window). On the
     left a segmented control: a 34px capsule (radius 17, fill `#ffffff0a`,
@@ -188,8 +194,12 @@ three in the table: `surface #262626`,
     the action). Click runs the action and closes, as shipped. Herdr draws
     the frame (radius, `border`, `popover` fill); the mod fills it.
   - `overlay-scroll.js` (in spaces and agents): `overlayScroll(handle, cx)`
-    returns `{wheel, thumb}`; a `cx.timer.every(50)` repaints only while
-    the thumb is visible or fading.
+    returns `{wheel, thumb, fades(color)}`; a `cx.timer.every(50)` repaints
+    only while the thumb is visible or fading. `fades` paints the edge fades
+    over the list as 1px bands of rising alpha (smoothstep), since element
+    fills take no gradient; the bands are pressed to the list's edge so zoom
+    rounding leaves any gap on the clear side. Its color is the sidebar
+    node's fill, else `canvas` (`sidebarFill(t)` in both mods).
 - Shipped mods used as they are: `pane`, `files`, `changes`, `new-menu`,
   `picker`, and icons from `mods/workspace-chrome/` and `mods/pane/`.
 - `herdr` calls: `spaces`, `panes`, `agents`, `theme`, `settings`,
@@ -258,9 +268,10 @@ three in the table: `surface #262626`,
   text stays readable over a light wallpaper; hovering a round button makes
   it darker, not lighter.
 - The window has no system title bar; the macOS window buttons sit inside
-  the sidebar card's top-left corner, not over the tabs.
-- The sidebar is a separate rounded card with a gap all around it, and the
-  status bar is a rounded capsule under the terminals.
+  the sidebar's top-left corner, not over the tabs.
+- The sidebar has no card (Glass: a black-glass card): its lists sit on
+  the window background, split by an inset hairline; the status bar is a rounded capsule under the
+  terminals.
 - The active tab is a raised grey capsule inside a darker segmented track;
   the `+`, Files and Changes buttons are round outlined capsules at the
   right end of the tab bar.

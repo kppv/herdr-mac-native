@@ -3,7 +3,7 @@
 Three macOS-style layouts for the [Herdr](https://github.com/herdrdev/herdr-app)
 app, sharing one set of mods: **Mac Native** (neutral greys), **Mac Native
 Dark** (deeper, slightly blue greys) and **Mac Native Glass** (translucent
-panels over the blurred desktop). An inset sidebar card, tabs as a segmented
+panels over the blurred desktop). A sidebar without a card (a glass one in Glass), tabs as a segmented
 control, every terminal on its own rounded card, SF Mono in the terminals and
 the system blue `#0a84ff` as the only accent. Tabs split into several panes
 show a stack of pane icons, in the tab bar and in the spaces tree.

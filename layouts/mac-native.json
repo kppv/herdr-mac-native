@@ -38,7 +38,10 @@
               "id": "agents",
               "type": "block",
               "content": {
-                "mod": "mac-native-agents"
+                "mod": "mac-native-agents",
+                "props": {
+                  "divider": true
+                }
               },
               "size": {
                 "weight": 1
@@ -66,14 +69,8 @@
       },
       "min": 44,
       "max": 480,
-      "background": "chrome",
       "resizable": false,
-      "radius": 18,
-      "border": {
-        "width": 1,
-        "color": "#ffffff17"
-      },
-      "shadow": "lg"
+      "radius": 18
     },
     {
       "id": "work",
