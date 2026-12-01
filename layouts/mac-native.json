@@ -15,7 +15,7 @@
             "mod": "mac-native-chrome"
           },
           "size": {
-            "px": 46
+            "px": 38
           },
           "window_drag": true
         },
@@ -99,7 +99,7 @@
                 "pane": {
                   "header": {
                     "content": {
-                      "mod": "pane"
+                      "mod": "mac-native-pane"
                     },
                     "reveal": "always",
                     "height": 30,
@@ -185,8 +185,8 @@
   "background": "canvas",
   "colors": {
     "selection": "#3e638c",
-    "background": "#1e1e1e",
-    "canvas": "#1b1b1d",
+    "background": "#1f2020",
+    "canvas": "#232728",
     "chrome": "#1f1f21",
     "surface": "#262626",
     "popover": "#2c2c2e",
@@ -229,8 +229,8 @@
   },
   "titlebar": "none",
   "traffic_lights": [
-    22,
-    26
+    20,
+    20
   ],
   "ui_font": ".SystemUIFont",
   "font": "SF Mono",

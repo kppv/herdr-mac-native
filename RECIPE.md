@@ -21,9 +21,9 @@ between the two columns. The two layouts differ only in three surfaces:
 
 | | Mac Native | Mac Native Dark |
 |---|---|---|
-| `canvas` (window behind the cards) | `#1b1b1d` | `#15171a` |
+| `canvas` (window behind the cards) | `#232728` | `#15171a` |
 | `chrome` (status capsule) | `#1f1f21` | `#131518` |
-| `background` (terminal cards) | `#1e1e1e` | `#17191d` |
+| `background` (terminal cards) | `#1f2020` | `#17191d` |
 
 **Mac Native Glass** is Mac Native Dark with `window_blur: true` and these
 changes (the frosted look is the system's blur behind translucent fills):
@@ -50,9 +50,10 @@ tab bar mod draws the track and the round buttons on `#00000059` with a
   border or shadow of its own: it sits on `canvas`. Glass keeps a card:
   fill `#00000059`, radius 18, `#ffffff2e` border.
   Top to bottom:
-  - **Brand row**, 46px: Herdr mark and name, a search button (opens the
-    picker) and a sidebar toggle. The macOS window buttons sit over its left
-    edge at (22, 26). Dragging it moves the window.
+  - **Brand row**, 38px: Herdr mark and name, a search button (opens the
+    picker) and a sidebar toggle, 28px each with a round hover. The macOS
+    window buttons sit over its left edge at (20, 20), as in Finder: the
+    same margin from the left and the top. Dragging it moves the window.
   - **Spaces**, half of the remaining height (min 90): heading "Spaces"
     12px semibold in `muted` (`#ffffff8c`), list 13.5px. Spaces grouped by
     machine, each with a coloured letter badge and its tabs as a tree. The
@@ -147,19 +148,19 @@ three in the table: `surface #262626`,
   `layouts/mac-native-glass.json`, the same tree; dark and grey differ only
   in `canvas`, `chrome`, `background` and `preview`; glass as in the table
   above (`preview`: `layouts/mac-native-glass.png`). Root `row` with `titlebar: "none"`,
-  `traffic_lights: [22, 26]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
+  `traffic_lights: [20, 20]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
   `background: "canvas"`, `divider` width 0, `font: "SF Mono"`,
   `font_size: 13`, `toast: "mac-native-toast"`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
   the colors above (ANSI as `ansi0`…`ansi15`).
   - `sidebar` column (look above): `brand` block (`mac-native-chrome`,
-    46px, `window_drag`), `sidebar-lists` column (`spaces` →
+    38px, `window_drag`), `sidebar-lists` column (`spaces` →
     `mac-native-spaces`, `agents` → `mac-native-agents`, weight 1 each, min
     90), `sidebar-footer` block (`mac-native-chrome`, props
     `{footer: true}`, 69px).
   - `work` column, `gap: 6`, not resizable: `tabs` block
     (`mac-native-tabs`, 36px, `window_drag`), `work-body` row (`gap: 6`):
     `main` block `{tab: "active", pane: {...}}` with the card look above and
-    `header: {content: {mod: "pane"}, reveal: "always", height: 30,
+    `header: {content: {mod: "mac-native-pane"}, reveal: "always", height: 30,
     position: "top"}`, `lone: true`; `panel` column (hidden) holding the
     stack `panel-body` with blocks `files` (mod `files`) and `changes` (mod
     `changes`); then the `status` block (`mac-native-status`, 30px, chrome
@@ -200,7 +201,10 @@ three in the table: `surface #262626`,
     fills take no gradient; the bands are pressed to the list's edge so zoom
     rounding leaves any gap on the clear side. Its color is the sidebar
     node's fill, else `canvas` (`sidebarFill(t)` in both mods).
-- Shipped mods used as they are: `pane`, `files`, `changes`, `new-menu`,
+  - `mac-native-pane` ← `pane`: the pane header without a fill of its
+    own, so the card's rounded fill shows through (the shipped header's
+    square fill pokes out of the card's top corners).
+- Shipped mods used as they are: `files`, `changes`, `new-menu`,
   `picker`, and icons from `mods/workspace-chrome/` and `mods/pane/`.
 - `herdr` calls: `spaces`, `panes`, `agents`, `theme`, `settings`,
   `window`, `layout`, `shared("workspace.panels")`, `openOverlay`, `run`
