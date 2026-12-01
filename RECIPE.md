@@ -151,6 +151,8 @@ three in the table: `surface #262626`,
   `traffic_lights: [20, 20]`, `theme: "graphite"`, `padding: 8`, `gap: 8`,
   `background: "canvas"`, `divider` width 0, `font: "SF Mono"`,
   `font_size: 13`, `toast: "mac-native-toast"`, `ui_font: ".SystemUIFont"`, `terminal_padding: [14, 12]`,
+  `terminal_opacity: 0` (the terminal paints no square fill of its own, so
+  the card's rounded `pane.background` shows at its bottom corners),
   the colors above (ANSI as `ansi0`…`ansi15`).
   - `sidebar` column (look above): `brand` block (`mac-native-chrome`,
     38px, `window_drag`), `sidebar-lists` column (`spaces` →

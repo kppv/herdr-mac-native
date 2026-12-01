@@ -237,5 +237,6 @@
   "padding": 8,
   "gap": 8,
   "font_size": 13,
-  "toast": "mac-native-toast"
+  "toast": "mac-native-toast",
+  "terminal_opacity": 0
 }
