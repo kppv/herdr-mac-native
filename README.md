@@ -9,17 +9,17 @@ the system blue `#0a84ff` as the only accent. Tabs split into several panes
 show a stack of pane icons, in the tab bar and in the spaces tree.
 Notifications look like macOS ones, with the agent's icon.
 
-![Mac Native Glass](preview.png)
+![Mac Native](preview.png)
 
-| Mac Native | Mac Native Dark |
+| Mac Native Dark | Mac Native Glass |
 |---|---|
-| ![Mac Native](layouts/mac-native.png) | ![Mac Native Dark](layouts/mac-native-dark.png) |
+| ![Mac Native Dark](layouts/mac-native-dark.png) | ![Mac Native Glass](layouts/mac-native-glass.png) |
 
 ## Glass
 
 Pick **Mac Native Glass** for a frosted window: the desktop shows through,
 blurred, behind the sidebar, the tabs, the terminals and the side panel
-(the picture at the top).
+(the picture on the right above).
 
 - The gaps between the cards are black at 40%; the sidebar, the status bar,
   the terminal cards and the side panel are black glass at about 75–85%.
